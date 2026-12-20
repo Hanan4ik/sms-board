@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SMS Board — архитектура сервисов</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/markdown-it/markdown-it.min.js" defer></script>
+  <script src="vendor/fflate/fflate.js" defer></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><div id="logo" class="logo"></div><div><div class="brand-name">SMS Board</div><div class="brand-caption">Архитектура сервисов</div></div></div>
+    <div class="top-actions">
+      <span class="save-status" id="save-status" role="status">Сохранено локально</span>
+      <button id="ai-prompt" class="button">Промпт для ИИ</button>
+      <button id="import" class="button">Импорт</button>
+      <button id="export" class="button primary" aria-expanded="false">Экспорт</button>
+      <div class="top-settings">
+        <button id="theme" class="icon-button outline" aria-pressed="false"></button>
+        <button id="language" class="button language-button"></button>
+      </div>
+      <input id="import-file" type="file" accept=".json,application/json" hidden>
+      <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+    </div>
+  </header>
+  <main class="workspace">
+    <aside class="sidebar" aria-label="Ресурсы доски">
+      <div class="side-head"><span>Рабочая область</span></div>
+      <div class="board-picker">
+        <select id="board-picker" aria-label="Выбрать доску"></select>
+        <button id="new-board" class="icon-button outline" title="Новая доска" aria-label="Новая доска"></button>
+      </div>
+      <nav class="navigation" aria-label="Разделы">
+        <button id="nav-board" class="nav active">Доска</button>
+        <button id="nav-scenarios" class="nav">Сценарии</button>
+        <button id="nav-templates" class="nav">Шаблоны контрактов</button>
+      </nav>
+      <div class="side-head modules-head"><span>Модули</span><button id="add-root" class="icon-button" title="Новый главный модуль" aria-label="Новый главный модуль"></button></div>
+      <div id="tree" class="module-tree"></div>
+      <div class="side-footer"><span class="local-dot"></span><span>Локальная доска</span></div>
+    </aside>
+    <section class="centre" aria-label="Доска архитектуры">
+      <div class="page-head">
+        <div><h1 id="board-title">Оформление заказа</h1><p id="board-summary"></p></div>
+        <div class="board-actions">
+          <button id="rename-board" class="icon-button outline" title="Название доски" aria-label="Изменить название доски"></button>
+          <button id="add-menu-button" class="button primary" aria-expanded="false">Добавить</button>
+        </div>
+      </div>
+      <div class="board-toolbar">
+        <div class="view-switch" aria-label="Режим просмотра">
+          <button id="expandable-mode" data-mode="expandable" aria-pressed="true">Раскрываемая схема</button>
+          <button id="full-mode" data-mode="full" aria-pressed="false">Общая схема</button>
+          <button id="single-mode" data-mode="single" aria-pressed="false">Схема одного модуля</button>
+        </div>
+        <div id="legend" class="legend"><span><i></i>Модуль</span><span><i></i>Контракт</span></div>
+      </div>
+      <div id="scenario-banner" class="scenario-banner" hidden></div>
+      <div id="board" class="board" aria-label="Схема модулей">
+        <button id="module-up" class="button mini-button module-up" hidden></button>
+        <div id="scene" class="scene">
+          <svg id="edges" class="edges" aria-hidden="true"></svg>
+          <div id="labels" class="labels"></div>
+          <div id="closing" class="closing" aria-hidden="true" inert></div>
+          <div id="nodes" class="nodes"></div>
+          <div id="pictures" class="pictures"></div>
+        </div>
+        <div id="empty-board" class="empty-board" hidden><strong>Добавьте первый модуль</strong><p>Главный модуль представляет отдельный сервис.</p><button id="empty-add" class="button primary">Создать модуль</button></div>
+        <div class="canvas-footer">
+          <span id="canvas-hint">Двойной клик раскрывает или сворачивает подмодули</span>
+          <div class="zoom-controls" aria-label="Масштаб">
+            <button id="zoom-out" aria-label="Уменьшить масштаб">−</button>
+            <button id="zoom-fit" title="Уместить схему" aria-label="Уместить схему">100%</button>
+            <button id="zoom-in" aria-label="Увеличить масштаб">+</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <aside class="inspector" aria-label="Сведения о выбранном модуле" id="inspector"></aside>
+  </main>
+  <div id="popup" class="popup" hidden></div>
+  <dialog id="dialog"><div id="dialog-content"></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
