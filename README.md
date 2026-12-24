@@ -1,76 +1,98 @@
 # SMS Board
 
-Локальная веб-доска для проектирования и документирования архитектуры по методологии **Service as Module and Submodule (SMS)**. На одной схеме можно показать границы сервисов, их подмодули, контракты и порядок взаимодействий в сквозных сценариях.
+SMS Board is a local web workspace for designing and documenting architecture using **Service as Module and Submodule (SMS)**. Model services, decompose them into modules, and record the contracts and scenarios that connect them.
 
-## Запуск веб-интерфейса
+## Run locally
 
-Понадобятся Python 3 и современный браузер. Откройте терминал в корне проекта, где находится `index.html`, и запустите статический сервер.
+Open a terminal in the project directory and start a static server with Python 3.
 
 ```bash
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Откройте [http://127.0.0.1:8765/](http://127.0.0.1:8765/). Интерфейс загружается по HTTP, поскольку использует модули JavaScript. Источники и библиотеки уже находятся в папке проекта, поэтому для запуска достаточно этой команды.
+Open [http://127.0.0.1:8765/](http://127.0.0.1:8765/) in a modern browser. The repository includes the JavaScript libraries needed at runtime. Use a different port if needed. The browser keeps a separate workspace for each origin, including its port. Press Ctrl+C in the terminal to stop the server.
 
-Если порт занят другим приложением, укажите свободный порт и откройте соответствующий адрес. Браузер хранит доски отдельно для каждого адреса и порта. Остановить сервер можно сочетанием `Ctrl+C` в терминале.
+## Import the project documentation
 
-## Импорт документации самого проекта
+Choose **Import**, select [sms-board.json](sms-board.json), and confirm **Open board**. The project documentation opens as a separate board. Ctrl-click the **SMS Board** module to see the components. Under **Scenarios**, follow the contract links in the export and restoration scenario.
 
-В [sms-board.json](sms-board.json) находится документация SMS Board в формате доски. Она описывает компоненты приложения, внутренние контракты и сценарии работы с документацией.
+To try a service integration, choose **Scenarios → Open payment example**. It follows an order through a timeout, a delayed confirmation, and a duplicate event.
 
-1. В запущенном интерфейсе нажмите **Импорт** и выберите `sms-board.json` из папки проекта.
-2. Подтвердите **Открыть доску**. В списке досок появится **SMS Board · документация проекта**.
-3. Дважды щёлкните по модулю **SMS Board**, чтобы увидеть его подмодули. В разделе **Сценарии** откройте **Экспорт и восстановление доски** и пройдите по ссылкам на контракты.
+## Document an architecture
 
-Чтобы посмотреть пример интеграции между сервисами, выберите **Сценарии → Открыть пример оплаты**. В примере заказ остаётся в `Pending` после таймаута, подтверждается после запоздалого события `PaymentConfirmed` и обрабатывает его повторную доставку без повторного подтверждения.
-
-## Как документировать архитектуру
-
-| Элемент | Что описать |
+| Element | Document |
 | --- | --- |
-| Главный модуль | Назначение сервиса, его границу ответственности, владельца и данные в его ведении. Одна доска может содержать несколько главных модулей. |
-| Подмодуль | Часть сервиса с отдельной ответственностью. Выделяйте подмодуль, когда он помогает объяснить поведение системы или последствия изменения. |
-| Контракт | Участников, тип взаимодействия, версию, статус, структуру обмена и поведение при сбоях. Содержание контракта хранится в одной карточке. |
-| Сценарий | Последовательность шагов со ссылками на контракты. Один контракт может использоваться в нескольких шагах, например при первом вызове и после таймаута. |
+| Main module | A service boundary, its responsibilities, department, and data. A board can contain several main modules. |
+| Submodule | A responsibility within a service that is useful to discuss separately. |
+| Part | A component inside a module that has its own description. Select the parent module and choose **Part**, or use its context menu. Parts appear in the tree and diagram and can participate in contracts. |
+| Contract | The two participants (modules or parts), template, version, status, exchange format, and failure behavior. Each pair can have several contracts. Open a contract to see where it is used. |
+| Scenario | An optional overview and an ordered list of steps. Every step references a contract. The diagram highlights the participants and shows step numbers. |
 
-1. Создайте доску кнопкой **+** рядом со списком досок, затем добавьте главный модуль и нужные подмодули.
-2. Заполните `README.md` главного модуля и подмодулей. Редактор поддерживает Markdown, предпросмотр и вставку изображений из файла, буфера обмена или перетаскиванием.
-3. Создайте контракты через меню **Добавить** или контекстное меню модуля. Есть шаблоны для HTTP API, событий, RPC и свободной формы. Стрелка HTTP или RPC направлена от вызывающего модуля к поставщику. Стрелка события направлена от издателя к подписчику.
-4. Откройте **Сценарии → Новый сценарий**, добавьте шаги и укажите контракт для каждого. Открытый сценарий подсвечивает участников и связи, а на связях показывает номера шагов. В карточке контракта раздел **Используется в** ведёт к связанным сценариям.
+1. Create a board using **+** next to the board picker. Add your main modules and submodules. Use the **Department** dropdown to assign a module to a department from **Team**. Options show the full path. New submodules start with their parent's assignment. You can pick a different department or **No department**.
+2. Write module README files, contract details, and scenario overviews or steps in Markdown with live preview. Attach PNG, JPEG, WebP, GIF, MP4, WebM, or Ogg files up to 2 MB each. Use Markdown image syntax with a direct HTTPS video URL to embed a hosted video.
+3. Create contracts from the **Add** menu or a module's context menu. Select any number of **Previous in chains** and **Next in chains** contracts to reuse a contract across paths. Built-in templates cover HTTP API, events, RPC, database tables, and freeform contracts. Use **Contract templates → New template** for workspace templates.
+4. Open **Scenarios → New scenario** to add and reorder steps. Open a step's contract or return through **Used in** in the contract details.
 
-## Навигация на доске
+Contracts are drawn as dashed, undirected links. By default several contracts between the same visible modules share a line. Click its count to open the corresponding groups in the contract panel. For separate lines, use **View settings** in the current view. In the expandable diagram, the settings also let you show all contracts. Right-click a contract card for its open, edit, and delete actions.
 
-| Действие | Результат |
+## Navigate the board
+
+| Control | Action |
 | --- | --- |
-| Один клик по модулю | Открывает его `README.md` и список контрактов в правой панели. |
-| Двойной клик в режиме **Раскрываемая схема** | Показывает непосредственные подмодули. Повторный двойной клик сворачивает всю ветку. |
-| **Общая схема** | Показывает все модули и связи. |
-| **Схема одного модуля** | Показывает выбранный модуль и его непосредственные подмодули. Клик по дочернему модулю переносит фокус, а стрелка возвращает к родителю. |
-| ПКМ на доске или в дереве | Открывает контекстное меню для добавления и редактирования элементов. |
-| Колёсико над схемой | Меняет масштаб относительно курсора. Кнопка с текущим масштабом внизу укладывает схему в видимую область. |
+| Expandable diagram | Ctrl-click a module on the canvas or double-click it in the sidebar to toggle its branch. Expanded branches and the active diagram view are saved per board. |
+| Double-click a block on the canvas | Open the selected block in the full-screen right panel. |
+| Full diagram | Show all branches except modules deliberately hidden from the canvas. |
+| Single-module diagram | Focus a module and its immediate children. Click a child to focus it, or use the back arrow to return to its parent. |
+| Sidebar chevron | Expand or collapse the module's children in the sidebar. |
+| Drag a sidebar row | Reorder siblings. The sidebar context menu also offers move up and down. |
+| Right-click on the canvas | Place a module at the clicked position or hide and reveal individual modules through the submenus. |
+| Mouse wheel | Zoom around the pointer. Click the percentage to fit the diagram. |
+| WASD or arrow keys | Pan the diagram. |
+| Ctrl + plus or minus | Zoom in or out. |
+| Shift + WASD or arrows | Select the previous or next sibling in sidebar order, wrapping at both ends. |
+| Ctrl + W, A, Up, or Left | Select the parent. |
+| Ctrl + S, D, Down, or Right | Select the first child. |
+| C or R | Focus Contracts or README. Press again in the inspector to create a contract or edit the README. |
+| Backtick | Open or close view settings. |
+| Esc | Clear the selection and scenario highlight on the board, or close an open dialog. |
+| Delete | Open a confirmation to delete the selected module or part. |
 
-Модули можно перетаскивать в раскрываемой и общей схемах. Тема и язык интерфейса переключаются в верхней панели. Кнопка **Промпт для ИИ** открывает шаблон, который можно скопировать и использовать вместе с экспортом JSON.
+Open **Keyboard shortcuts** in the header to expand the description of any shortcut. Modules linked to the active selection have amber outlines. A hidden participant is represented by its nearest visible ancestor. Theme and interface language are available in the header.
 
-## Хранение и обмен
+Each side panel can collapse or open full screen using its own controls. To restore a collapsed panel, use its button above the canvas. Drag the divider to adjust the width of a panel next to the canvas. With the divider focused, use the left and right arrow keys. Esc exits panel full screen.
 
-- Изменения автоматически сохраняются в браузере. Экспортируйте JSON для резервной копии и переноса доски в другой браузер или профиль. Импорт JSON добавляет отдельную доску.
-- **Экспорт → Доска JSON** сохраняет одну доску, включая схему, контракты, сценарии и изображения. Изображения в JSON хранятся в Base64.
-- **Экспорт → Документация ZIP** создаёт архив с `board.json` и оглавлением `README.md`. В архив включаются Markdown-файлы модулей, контрактов и сценариев, а вложения записываются отдельными файлами. Чтобы открыть архив снова в SMS Board, распакуйте его и импортируйте `board.json`.
+Open README or contract text full screen from the inspector. Markdown forms can expand the editor or the live preview independently. Press Esc to return from a full-screen editor to the form. In nested dialogs, **Cancel** returns to the previous dialog with its draft intact. Clicking the backdrop closes the dialog.
 
-### Формат JSON
+The full-screen editor shows line numbers. Use **Quote** in a Markdown editor to copy an excerpt from a contract or README with a link back to its source. The quote preserves the excerpt as inserted. The ZIP export converts source links to relative Markdown links.
 
-| Поле | Содержимое |
+Use fenced Markdown blocks marked `json`, `jsonc`, or `python` for syntax highlighting. The preview and saved documents adapt their code colors to the active theme.
+
+## Team, Kanban, and AI
+
+- **Team** holds departments, subdepartments, and members. Each department gets a team lead whose name and profile you can edit. Members can be people or AI agents and can have an avatar, role, description, and contacts. Enter one contact per line. Use `Label | URL` to give a link a display name. Deleting a member clears their task assignments. When deleting the department lead, select a successor or create one if the lead is the only member. Deleting a department clears its module and member assignments. Its immediate subdepartments move up one level.
+- **Kanban** tracks tasks for the active board. Architecture tasks can optionally link to one module. Contract tasks link to exactly two modules. Implementation tasks link to one or more modules or contracts. Assign tasks using the Team directory. Drag cards between columns or edit their status. Linked objects carry status badges on the diagram.
+- **AI** accepts a full OpenAI-compatible Chat Completions URL, a model name, and an API key if the provider requires one. Use HTTPS for remote providers and make sure the provider allows requests from the board's origin via CORS. Enter the key in the dedicated field. It lives in memory until the page reloads. Running the queue sends the board's text and the task prompt to the selected provider.
+- AI jobs can create or edit contracts, add submodules, create or edit scenarios, or propose an architecture. Each job has its own inputs and prompt. Jobs execute sequentially, with one request per item. Preview a result and apply it individually. Architecture proposals add modules, contracts, and scenarios to the active board.
+
+## Store and exchange boards
+
+Changes save to browser storage. Export a JSON copy for backup, transfer, or use with the **AI prompt** template. Import creates a separate board. Team records, workspace templates, and provider settings belong to the browser workspace. Board JSON contains the board's tasks and embeds Markdown attachments as Base64.
+
+Choose **Export → Documentation ZIP** for an archive with `board.json`, an index, linked Markdown documents, and binary attachments. Embedded video files appear as links in exported Markdown. To recover a board from a ZIP, extract and import `board.json`.
+
+| JSON field | Contents |
 | --- | --- |
-| `schemaVersion`, `title` | Версия формата `1` и название доски. |
-| `modules` | Модули с устойчивым `id`. У главного модуля `parentId` равен `null`, у подмодуля указывает на родителя. `description` содержит Markdown, `owner` — владельца, `x` и `y` — координаты. |
-| `contracts` | Контракты с `sourceId` и `targetId`, указывающими на модули. Поле `type` принимает `http`, `event`, `rpc` или `custom`. Поле `status` принимает `Проект`, `Действует` или `Устаревает`. |
-| `scenarios` | Сценарии с `id`, `name` и упорядоченным массивом `steps`. Каждый шаг содержит `description` и `contractId`. |
-| `images`, `modules[].readmeImages` | Изображения на доске и в README модулей. В README ссылка вида `attachment:<id>` указывает на вложение этого модуля. |
+| `schemaVersion`, `title` | Format version `1` and the board title. |
+| `modules` | Nodes with stable IDs, parent IDs, Markdown descriptions, and coordinates. A root's `parentId` is `null`. A node with `kind: "part"` belongs to a module and is a leaf. An assigned department has a `departmentId`, with its exported path stored in `owner` for compatibility. |
+| `contracts` | The two participants are kept in `sourceId` and `targetId` for compatibility. These fields define an unordered pair. The optional `nextContractIds` array lists successor contracts. Import accepts the legacy `nextContractId` field. Contract kinds include `http`, `event`, `rpc`, `database`, and `custom`. |
+| `scenarios` | An ordered list of steps, each with a `contractId` and Markdown `description`. |
+| `images`, `readmeImages`, `media` | Canvas images, module README attachments, and contract or scenario attachments. Markdown uses `attachment:<id>` to reference embedded files. |
+| `tasks` | Kanban status, assignee, and module or contract links for the board. |
 
-## Структура проекта
+## Project layout
 
-- `index.html`, `styles.css`, `app.js` — интерфейс, схема и редакторы.
-- `model.js`, `workspace.js` — модель доски, проверка импорта и хранение рабочей области.
-- `documentation.js` — экспорт JSON и ZIP.
-- `i18n.js`, `prompt.js`, `motion.js` — локализация, промпт и анимации.
-- `vendor/` — локальные копии markdown-it и fflate с лицензиями.
+- `index.html`, `styles.css`, and `app.js` implement the canvas, inspectors, and editors.
+- `model.js` validates board data. `workspace.js` manages browser storage.
+- `documentation.js` writes JSON and ZIP exports. `prompt.js` provides AI documentation prompts.
+- `work-tools.js` implements Team and Kanban. `ai-tools.js` executes AI jobs and validates proposals.
+- `i18n.js` and `motion.js` handle localization and animations. `vendor/` contains markdown-it, fflate, and Prism with their licenses.

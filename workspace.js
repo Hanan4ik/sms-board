@@ -4,6 +4,15 @@ const workspaceKey = 'sms-workspace-v1';
 const legacyKey = 'sms-board-v1';
 const preferencesKey = 'sms-preferences-v1';
 
+export function departmentPath(departments, id) {
+  const names = [];
+  for (let department = departments.find(item => item.id === id); department;
+    department = departments.find(item => item.id === department.parentId)) {
+    names.unshift(department.name);
+  }
+  return names.join(' / ');
+}
+
 export function newBoard(title) {
   return { schemaVersion: 1, title, modules: [], contracts: [], scenarios: [], images: [] };
 }
